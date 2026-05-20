@@ -1,0 +1,18 @@
+{
+  "name": "EEI SO/PD II Study Course",
+  "short_name": "SO/PD II",
+  "description": "Complete study course for the EEI SO/PD II test",
+  "start_url": "/sopd2/",
+  "display": "standalone",
+  "background_color": "#f2f1f6",
+  "theme_color": "#534AB7",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

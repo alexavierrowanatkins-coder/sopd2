@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="SO/PD II">
+<meta name="theme-color" content="#534AB7">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>EEI SO/PD II Study Course</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:15px;line-height:1.6;background:#f2f1f6;color:#1c1c1e}
+#app{height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.screen{display:none;flex:1;flex-direction:column;overflow:hidden}
+.screen.active{display:flex}
+.nav{background:#fff;border-bottom:0.5px solid rgba(0,0,0,0.12);padding:env(safe-area-inset-top) 0 0;flex-shrink:0}
+.nav-inner{padding:12px 16px;display:flex;align-items:center;gap:10px;min-height:52px}
+.nav-title{font-size:17px;font-weight:600;flex:1;color:#1c1c1e}
+.nav-sub{font-size:12px;color:#8e8e93;margin-top:1px}
+.back-btn{background:none;border:none;color:#534AB7;font-size:16px;padding:4px 0;display:flex;align-items:center;gap:4px;cursor:pointer;flex-shrink:0;font-family:inherit}
+.back-btn:active{opacity:.6}
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.pad{padding:16px}
+.module-card{background:#fff;border-radius:14px;padding:16px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,0.08)}
+.module-card-header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.module-icon{width:38px;height:38px;border-radius:10px;background:#EEEDFE;display:flex;align-items:center;justify-content:center;font-size:18px;color:#534AB7;flex-shrink:0}
+.module-title{font-size:15px;font-weight:600;line-height:1.3}
+.module-sub{font-size:12px;color:#8e8e93;margin-top:2px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tag{font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;letter-spacing:0.02em}
+.tag-learn{background:#EEEDFE;color:#3C3489}
+.tag-quiz{background:#E6F1FB;color:#0C447C}
+.tag-done{background:#EAF3DE;color:#27500A}
+.module-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{border:none;border-radius:10px;padding:11px 14px;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit;transition:opacity .15s,transform .1s;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn:active{transform:scale(0.97);opacity:.85}
+.btn-ghost{background:#f2f1f6;color:#1c1c1e}
+.btn-primary{background:#534AB7;color:#fff}
+.btn-full{width:100%;border-radius:12px;padding:15px;font-size:16px}
+.btn-warn{background:#BA7517;color:#FAEEDA}
+.btn-disabled{opacity:.38;pointer-events:none}
+.progress-wrap{margin:8px 0 4px}
+.progress-bar{height:5px;background:#e5e5ea;border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;background:#534AB7;border-radius:3px;transition:width .35s}
+.progress-label{font-size:12px;color:#8e8e93;margin-top:4px}
+.home-header{background:#fff;padding:16px 16px 14px;border-bottom:0.5px solid rgba(0,0,0,0.08)}
+.home-badge{font-size:11px;font-weight:600;color:#534AB7;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px}
+.home-title{font-size:22px;font-weight:700;margin-bottom:2px}
+.home-sub{font-size:13px;color:#8e8e93;margin-bottom:12px}
+.section-label{font-size:12px;font-weight:600;color:#8e8e93;text-transform:uppercase;letter-spacing:0.06em;margin:4px 0 10px}
+.lesson-body{font-size:15px;line-height:1.65}
+.lesson-body p{margin-bottom:12px}
+.lesson-body strong{font-weight:600}
+.tip-box{background:#EEEDFE;border-left:3px solid #534AB7;border-radius:0 8px 8px 0;padding:12px 14px;margin-bottom:14px;font-size:13px;color:#3C3489;line-height:1.55}
+.info-box{background:#f2f1f6;border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:13px;color:#3a3a3c;line-height:1.6}
+.passage-box{background:#f2f1f6;border-radius:10px;padding:12px 14px;margin-bottom:12px;font-size:13px;color:#3a3a3c;line-height:1.6;max-height:160px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.q-meta{font-size:11px;color:#8e8e93;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:3px;font-weight:600}
+.q-count{font-size:13px;color:#8e8e93;margin-bottom:10px}
+.q-text{font-size:16px;font-weight:600;line-height:1.45;margin-bottom:14px;color:#1c1c1e}
+.opt{width:100%;text-align:left;padding:14px;margin-bottom:8px;border-radius:12px;font-size:14px;line-height:1.5;border:1px solid #e5e5ea;background:#fff;cursor:pointer;font-family:inherit;display:block}
+.opt:active{transform:scale(0.985)}
+.opt.correct{background:#EAF3DE;border-color:#639922;color:#27500A}
+.opt.wrong{background:#FCEBEB;border-color:#E24B4A;color:#A32D2D}
+.opt.reveal{background:#EAF3DE;border-color:#639922;color:#27500A}
+.opt.disabled{pointer-events:none}
+.explain-box{background:#E6F1FB;border-left:3px solid #378ADD;border-radius:0 10px 10px 0;padding:12px 14px;margin-top:10px;font-size:13px;color:#0C447C;line-height:1.55}
+.tfi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 10px}
+.tfi-btn{padding:13px 4px;font-size:13px;font-weight:600;border:1px solid #e5e5ea;border-radius:10px;text-align:center;background:#fff;cursor:pointer;font-family:inherit}
+.tfi-btn:active{transform:scale(0.97)}
+.tfi-correct{background:#EAF3DE;border-color:#639922;color:#27500A;pointer-events:none}
+.tfi-wrong{background:#FCEBEB;border-color:#E24B4A;color:#A32D2D;pointer-events:none}
+.tfi-dis{pointer-events:none;opacity:.5}
+.conv-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:12px;color:#3a3a3c;background:#f2f1f6;padding:10px 12px;border-radius:10px;margin-bottom:12px}
+.result-score{font-size:52px;font-weight:700;text-align:center;margin-bottom:4px}
+.result-sub{font-size:14px;color:#8e8e93;text-align:center;margin-bottom:18px}
+.result-pass{background:#EAF3DE;border-radius:12px;padding:14px;text-align:center;font-size:15px;font-weight:600;color:#27500A;margin-bottom:16px}
+.result-fail{background:#FCEBEB;border-radius:12px;padding:14px;text-align:center;font-size:14px;color:#A32D2D;margin-bottom:16px}
+.exam-locked{background:#fff;border-radius:14px;padding:20px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,0.08)}
+.exam-unlocked{background:#FAEEDA;border:1px solid #EF9F27;border-radius:14px;padding:18px;text-align:center}
+.exam-complete{background:#EAF3DE;border-radius:14px;padding:20px;text-align:center}
+.review-item{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:0.5px solid rgba(0,0,0,0.1);font-size:13px;color:#3a3a3c}
+.lesson-nav{background:#fff;border-top:0.5px solid rgba(0,0,0,0.12);padding:12px 16px;padding-bottom:calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px;flex-shrink:0}
+.bottom-action{background:#fff;border-top:0.5px solid rgba(0,0,0,0.12);padding:12px 16px;padding-bottom:calc(12px + env(safe-area-inset-bottom));flex-shrink:0}
+</style>
+</head>
+<body>
+<div id="app">
+
+<div id="screen-home" class="screen active">
+  <div class="home-header">
+    <div class="home-badge">EEI SO/PD II</div>
+    <div class="home-title">Study course</div>
+    <div class="home-sub">Learn → Quiz → Final exam (100% required)</div>
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="home-fill" style="width:0%"></div></div>
+      <div class="progress-label" id="home-pct">0% complete</div>
+    </div>
+  </div>
+  <div class="scroll pad">
+    <div class="section-label">Lessons</div>
+    <div id="module-list"></div>
+    <div id="exam-area" style="margin-top:4px;padding-bottom:env(safe-area-inset-bottom)"></div>
+  </div>
+</div>
+
+<div id="screen-learn" class="screen">
+  <div class="nav">
+    <div class="nav-inner">
+      <button class="back-btn" onclick="goHome()"><i class="ti ti-arrow-left" aria-hidden="true"></i> Back</button>
+      <div style="flex:1">
+        <div class="nav-title" id="learn-title">Lessons</div>
+        <div class="nav-sub" id="learn-sub"></div>
+      </div>
+    </div>
+  </div>
+  <div class="scroll pad" id="learn-body"></div>
+  <div class="lesson-nav" id="learn-nav"></div>
+</div>
+
+<div id="screen-quiz" class="screen">
+  <div class="nav">
+    <div class="nav-inner">
+      <button class="back-btn" onclick="goHome()"><i class="ti ti-arrow-left" aria-hidden="true"></i> Back</button>
+      <div style="flex:1"><div class="nav-title" id="quiz-title">Skill check</div></div>
+    </div>
+  </div>
+  <div class="scroll pad" id="quiz-body"></div>
+  <div class="bottom-action" id="quiz-action" style="display:none"></div>
+</div>
+
+<div id="screen-exam" class="screen">
+  <div class="nav">
+    <div class="nav-inner">
+      <button class="back-btn" onclick="goHome()"><i class="ti ti-arrow-left" aria-hidden="true"></i> Back</button>
+      <div style="flex:1"><div class="nav-title">Final exam</div></div>
+    </div>
+  </div>
+  <div class="scroll pad" id="exam-body"></div>
+  <div class="bottom-action" id="exam-action" style="display:none"></div>
+</div>
+
+</div>
+<script>
+const MODULES = [
+  {
+    id:'argument', title:'Argument analysis', icon:'ti-bulb',
+    lessons:[
+      {title:'What is an argument question?',html:`<p>Argument questions give you a short passage that makes a claim or recommends something. You then answer one of several question types about it.</p>
+        <div class="info-box"><div style="font-weight:600;margin-bottom:8px">The 5 question types:</div>
+          <div style="margin-bottom:5px"><span style="color:#3C3489;font-weight:600">Assumption</span> — what must be true for the conclusion to hold?</div>
+          <div style="margin-bottom:5px"><span style="color:#A32D2D;font-weight:600">Weaken</span> — what fact would make the conclusion fail?</div>
+          <div style="margin-bottom:5px"><span style="color:#0C447C;font-weight:600">Strengthen</span> — what would make the conclusion more likely true?</div>
+          <div style="margin-bottom:5px"><span style="color:#27500A;font-weight:600">Inference</span> — what can be logically concluded from the passage?</div>
+          <div><span style="color:#633806;font-weight:600">Flaw</span> — where does the reasoning break down?</div>
+        </div>
+        <p style="font-size:13px;color:#8e8e93">The test has 7 argument questions. You get about 2 minutes per question — enough to read carefully.</p>`},
+      {title:'Finding the assumption',html:`<div class="tip-box">An assumption is something the argument needs to be true but never actually says. Ask: "What gap exists between the evidence and the conclusion?"</div>
+        <p><strong>Example:</strong></p>
+        <div class="passage-box">"Most OMS systems can track events based on customer calls and SCADA technology. These systems do not provide information about WHY an event occurred. Therefore, OMS systems do not provide sufficient information to generate accurate restoration times."</div>
+        <p style="font-size:13px;color:#8e8e93;margin-bottom:10px">Evidence: OMS doesn't tell you WHY something happened.<br>Conclusion: OMS can't generate accurate restoration times.</p>
+        <p style="font-size:14px;margin-bottom:12px">The GAP: Why would knowing the cause matter for restoration time? The argument assumes <strong>restoration times differ based on the cause</strong> — that's the hidden assumption.</p>
+        <div class="info-box" style="background:#EAF3DE;color:#27500A"><div style="font-weight:600;margin-bottom:6px">Assumption checklist:</div>
+          <div>✓ Not stated in the passage</div><div>✓ Required for the conclusion to follow</div><div>✓ If false, the argument falls apart</div>
+        </div>`},
+      {title:'Weakening and strengthening',html:`<div class="tip-box">To weaken: find the assumption and attack it. To strengthen: find the assumption and support it.</div>
+        <p style="font-weight:600;margin-bottom:8px">Weakening — a worked example</p>
+        <div class="passage-box">"A survey was sent to all operators. 50% responded. Of those, 60% preferred the HDLP plan. Therefore, most operators prefer HDLP."</div>
+        <p style="font-size:13px;color:#8e8e93;margin-bottom:8px">The assumption: the 50% who responded represent the other 50% who didn't.</p>
+        <p style="font-size:14px;margin-bottom:12px">Best weakener: "75% of those who did NOT respond prefer LDHP." This attacks the assumption directly — if true, LDHP would be the majority preference.</p>
+        <div class="info-box" style="background:#FCEBEB;color:#A32D2D;margin-bottom:10px"><div style="font-weight:600;margin-bottom:6px">Trap answers for weakening:</div>
+          <div>✗ A different topic entirely</div><div>✗ Answers that would strengthen instead</div><div>✗ True but irrelevant to the conclusion</div>
+        </div>
+        <div class="info-box" style="background:#EAF3DE;color:#27500A"><div style="font-weight:600;margin-bottom:5px">Strengthening tips:</div>
+          Look for answers that remove doubt, confirm the assumption, or show the same pattern elsewhere.
+        </div>`}
+    ],
+    quiz:[
+      {passage:"Most outage management systems (OMS) can track events based on customer calls, detection systems, advanced metering, and SCADA technology. These systems do not, however, provide information about why an event occurred. Therefore, OMS systems do not, on their own, provide sufficient information to generate accurate restoration times when events occur.",q:"The argument above depends on which of the following assumptions?",opts:["To provide accurate restoration time estimates, a damage assessment is not required.","OMS is a monitoring system rather than a responding system for power outages.","The correct number and type of crews required for restoration need to be estimated.","Restoration times vary for events that have different causes.","Restoration time estimates are only accurate for minor storm events."],a:3,explain:"The argument says OMS can't give accurate restoration times because it doesn't say WHY the event happened. This only matters if restoration times actually differ by cause — that's the hidden assumption."},
+      {passage:"A survey was distributed to all personnel at ABC Energy Company. The survey was voluntary. Of the fifty percent of system operators who responded, 60% preferred the HDLP plan. Clearly, most system operators prefer HDLP.",q:"Which statement, if true, would most WEAKEN this argument?",opts:["80% of respondents would have chosen a savings account if it were an option.","Respondents don't really like either health plan option.","75% of the operators who did NOT respond prefer the LDHP plan.","The HDLP and LDHP plans may not be the only options presented.","70% of non-respondents do not plan to buy health insurance."],a:2,explain:"The argument assumes the 50% who responded represent the other 50%. If 75% of non-respondents prefer LDHP, the overall majority would actually prefer LDHP — directly undermining the conclusion."},
+      {passage:"All organizations have to have some type of structure. A matrix structure organizes employees by both function and product, allowing an organization to take advantage of features of both functional and divisional structures. It is also the most complex of the three structures and requires very skilled managers to avoid chaos. Because a matrix structure allows an organization to reap the benefits of both structures, all companies should adopt it.",q:"Which of the following is a FLAW in the author's logic?",opts:["Organizations don't need structure in order to survive.","The author uses only one of many frameworks.","The author assumes all companies offer a product or service.","The author doesn't include international companies.","The author fails to consider the disadvantages of a matrix structure when concluding it is best for all companies."],a:4,explain:"The author himself acknowledges matrix structures require very skilled managers — but ignores this disadvantage when concluding all companies should use one."}
+    ]
+  },
+  {
+    id:'logic', title:'Logic-based reasoning (T/F/I)', icon:'ti-logic-and',
+    lessons:[
+      {title:'True, False, or Indeterminable?',html:`<p>Logic questions give you a passage of facts, then statements to evaluate. You must decide if each is True, False, or Indeterminable based ONLY on what the passage says.</p>
+        <div class="info-box">
+          <div style="margin-bottom:8px"><span style="color:#27500A;font-weight:600">TRUE</span> — Follows NECESSARILY. You could prove it using only the passage facts, no additional assumptions.</div>
+          <div style="margin-bottom:8px"><span style="color:#A32D2D;font-weight:600">FALSE</span> — Directly contradicts something in the passage.</div>
+          <div><span style="color:#633806;font-weight:600">INDETERMINABLE</span> — The passage doesn't contain enough information to say either way.</div>
+        </div>
+        <div class="tip-box">The most common mistake: marking something TRUE when it's actually INDETERMINABLE. The passage must PROVE it — not just make it possible or likely.</div>`},
+      {title:'Contrapositive reasoning',html:`<p style="margin-bottom:12px">The most important logic tool is the <strong>contrapositive</strong>. If a passage says "If A, then B" — you can validly conclude "If NOT B, then NOT A."</p>
+        <div class="info-box"><div style="font-weight:600;margin-bottom:6px">Real EEI example:</div>
+          <div style="margin-bottom:6px">Passage: "If an employee has difficulty with a fellow team member, he or she needs to communicate the concerns."</div>
+          <div style="margin-bottom:6px;color:#27500A">Statement: "If an employee does NOT need to communicate concerns, they are NOT having difficulty."</div>
+          <div style="color:#27500A;font-weight:600">Answer: TRUE — this is the exact contrapositive.</div>
+        </div>
+        <div class="info-box" style="background:#FCEBEB;color:#A32D2D"><div style="font-weight:600;margin-bottom:6px">What you CANNOT conclude:</div>
+          "If an employee communicates concerns, they must be having difficulty" — NOT valid. They might communicate for other reasons.
+        </div>`},
+      {title:'The "some" vs "all" trap',html:`<div class="tip-box">Watch for scope words: "some," "all," "no," "always," "never." These determine True, False, or Indeterminable.</div>
+        <div class="info-box"><div style="font-weight:600;margin-bottom:8px">Passage: "There are workplaces that require people to work on teams."</div>
+          <div style="margin-bottom:5px;color:#633806">Statement A: "Some workplaces require teams." → TRUE ✓ (directly stated)</div>
+          <div style="margin-bottom:5px;color:#633806">Statement B: "All workplaces require teams." → INDETERMINABLE — passage only says SOME do</div>
+          <div style="color:#633806">Statement C: "No workplaces require teams." → FALSE — passage contradicts this</div>
+        </div>
+        <p style="font-size:13px;color:#8e8e93">Also watch for "always" — if a passage says "SMEs are always able to provide insight," then any SME who can't would make a related statement FALSE.</p>`}
+    ],
+    quiz:[
+      {type:'tfi',passage:"There are workplaces that require people to work together on teams. Common types of teams include task, project, or shift teams. If an employee has difficulty with a fellow team member, he or she needs to communicate the concerns directly to the team member or to his or her supervisor. However, communication will be non-productive during a dispute if either team member makes blaming statements or avoids taking responsibility. No team is without conflict, but good communication skills can enable a team to work through any issues that arise.",q:"If communication between team members during a dispute is productive, neither team member made blaming statements or avoided taking responsibility.",a:'T',explain:"TRUE — contrapositive reasoning. The passage says communication IS non-productive IF either member blames or avoids responsibility. So if it IS productive, neither one did those things."},
+      {type:'tfi',passage:"No team is without conflict, but good communication skills can enable a team to work through any issues that arise.",q:"All workplaces require people to work on teams.",a:'I',explain:"INDETERMINABLE — The passage only says 'there are workplaces that require teams,' meaning at least some do. It says nothing about whether ALL workplaces require them."},
+      {type:'tfi',passage:"When a training program needs to be developed, companies conduct a needs analysis. The first step involves gathering information from workers currently in a role — called Subject Matter Experts (SMEs). This step is a priority because SMEs are ALWAYS able to provide insight into how a role is performed and where there are potential training gaps.",q:"If a worker is not able to provide insight into potential training gaps, that worker is not an SME.",a:'T',explain:"TRUE — direct contrapositive. Passage states SMEs are ALWAYS able to provide this insight. Therefore: if someone CAN'T provide it → they are NOT an SME."},
+      {type:'tfi',passage:"When a needs analysis is conducted, the first step involves gathering information from workers currently in a role.",q:"Whenever it becomes necessary to gather information from workers in a role, there must be a training program being developed.",a:'I',explain:"INDETERMINABLE — The passage says gathering from workers is the first step when doing a needs analysis. But it doesn't say this is the ONLY reason a company would ever gather this information."}
+    ]
+  },
+  {
+    id:'problem', title:'Problem solving', icon:'ti-list-check',
+    lessons:[
+      {title:'Ordering and sequencing problems',html:`<p>Problem solving questions give you a passage and a set of rules, then ask questions that require you to apply ALL the rules together.</p>
+        <div class="tip-box">Strategy: Draw a chain. Map out which items MUST come before others. Any item that must precede something cannot be last.</div>
+        <div class="info-box"><div style="font-weight:600;margin-bottom:8px">Example rules:</div>
+          <div style="margin-bottom:4px">• Station 5 comes before 7, but after 4</div>
+          <div style="margin-bottom:4px">• Station 2 is between 5 and 8</div>
+          <div style="margin-bottom:4px">• Station 4 comes before 6, but after 1</div>
+          <div style="margin-bottom:8px">• Station 3 comes after 7</div>
+          <div style="color:#3C3489;font-weight:600">Chain: 1 → 4 → 5 → 7 → 3, with 6 after 4, and 2 between 5 and 8</div>
+        </div>
+        <p style="font-size:13px;color:#8e8e93">To find valid orderings: test each answer choice against EVERY rule. Eliminate as soon as you find one violation.</p>`},
+      {title:'Elimination strategy',html:`<p style="margin-bottom:12px">On sequencing questions, work through the answer choices one rule at a time — not one choice at a time.</p>
+        <div class="info-box"><div style="font-weight:600;margin-bottom:8px">Using the rule "Station 4 before Station 6":</div>
+          <div style="margin-bottom:4px;color:#A32D2D">A: 1,<strong>6</strong>,<strong>4</strong>,5,7,3,2,8 → 6 before 4. ELIMINATED ✗</div>
+          <div style="margin-bottom:4px">B: 1,4,5,8,2,6,7,3 → 4 before 6. Check next rule...</div>
+          <div style="margin-bottom:4px">Apply "Station 2 between 5 and 8": B has 8 before 2. ELIMINATED ✗</div>
+          <div style="color:#27500A">Continue until one answer satisfies ALL rules.</div>
+        </div>
+        <div class="tip-box">For "how many can be last" questions: count items with a rule requiring something after them. Subtract from total. Those without such rules are candidates for last.</div>`}
+    ],
+    quiz:[
+      {passage:"Electric power is transmitted from City A to City B through 8 stations, in order according to these rules:\n• Station 5 comes before Station 7, but after Station 4\n• Station 2 stands somewhere between Station 5 and Station 8\n• Station 4 comes before Station 6, but after Station 1\n• Station 3 comes after Station 7",q:"Which of the following COULD be the correct order from City A to City B?",opts:["1, 6, 4, 5, 7, 3, 2, 8","1, 4, 5, 8, 2, 6, 7, 3","1, 4, 5, 7, 2, 3, 6, 8","1, 4, 5, 2, 3, 7, 8, 6","1, 8, 4, 6, 5, 7, 2, 3"],a:2,explain:"C is correct. Check every rule: 4 before 6 ✓, 5 after 4 and before 7 ✓, 2 between 5 and 8 ✓, 3 after 7 ✓."},
+      {passage:"[Same 8-station setup as above]",q:"How many stations CAN be last in the sequence from City A to City B?",opts:["5","1","4","3","2"],a:3,explain:"D — 3 stations can be last. Stations 1, 4, 5, 7, and 2 must all precede something. Only Stations 3, 6, and 8 have no rule requiring anything after them."}
+    ]
+  },
+  {
+    id:'math', title:'Mathematical usage', icon:'ti-calculator',
+    lessons:[
+      {title:'How the math test works',html:`<p>The math test is a unit conversion test. You are always given a reference table of conversion factors. Every question asks you to convert between units using that table.</p>
+        <div class="info-box" style="background:#EAF3DE;color:#27500A"><div style="font-weight:600;margin-bottom:5px">16 questions · 17 minutes · calculator allowed</div>
+          About 64 seconds per question. Most are single-step — a few near the end require two steps.
+        </div>
+        <div class="tip-box">The "None of the Above" option appears on every question. Don't assume one of the lettered answers is correct — always work through the math first.</div>
+        <p style="font-size:13px;color:#8e8e93">The three operations:<br>• Multiply: "2 yards = ? inches" → 2 × 36<br>• Divide: "72 inches = ? yards" → 72 ÷ 36<br>• Two-step: "fathoms to miles" → fathoms→feet→miles</p>`},
+      {title:'Single-step conversions',html:`<p style="margin-bottom:12px">Most questions are direct: look up the conversion, multiply or divide.</p>
+        <div class="info-box"><div style="font-weight:600;margin-bottom:8px">When to multiply vs divide:</div>
+          <div style="margin-bottom:5px">Going from <strong>big to small</strong> units → multiply<br><span style="font-size:12px;color:#8e8e93">e.g. miles → feet: 2 × 5,280 = 10,560 feet</span></div>
+          <div>Going from <strong>small to big</strong> units → divide<br><span style="font-size:12px;color:#8e8e93">e.g. feet → miles: 2,640 ÷ 5,280 = 0.5 miles</span></div>
+        </div>
+        <div class="info-box"><div style="font-weight:600;margin-bottom:8px">Worked examples:</div>
+          <div style="margin-bottom:5px">16 gills = ? pints → 16 × 0.25 = <strong>4 pints</strong></div>
+          <div style="margin-bottom:5px">100 cm = ? hands → 100 ÷ 10 = <strong>10 hands</strong></div>
+          <div>10 lbs = ? oz → 10 × 16 = <strong>160 oz</strong></div>
+        </div>`},
+      {title:'Two-step conversions',html:`<div class="tip-box">Two-step problems have NO direct relationship between the two units. You must find a bridge unit they share.</div>
+        <div class="info-box"><div style="font-weight:600;margin-bottom:6px">Example: 440 fathoms = ? miles</div>
+          <div style="margin-bottom:4px">Both relate to <strong>feet</strong> as the bridge unit.</div>
+          <div style="margin-bottom:4px">Step 1: 440 × 6 = 2,640 feet</div>
+          <div style="margin-bottom:14px">Step 2: 2,640 ÷ 5,280 = <strong>0.5 miles</strong></div>
+          <div style="font-weight:600;margin-bottom:6px">Example: 8 gills = ? quarts</div>
+          <div style="margin-bottom:4px">Bridge unit: pints</div>
+          <div style="margin-bottom:4px">Step 1: 8 × 0.25 = 2 pints</div>
+          <div>Step 2: 2 × 0.5 = <strong>1 quart</strong></div>
+        </div>
+        <div class="info-box" style="background:#FAEEDA;color:#633806">When your answer isn't listed — double check, then confidently choose "None of the Above."</div>`}
+    ],
+    quiz:[
+      {math:true,q:"1/2 miles = ? feet",opts:["350","1,760","2,640","10,560","None of the Above"],a:2,explain:"1 mile = 5,280 feet. Half a mile = 5,280 × 0.5 = 2,640 feet."},
+      {math:true,q:"8 chains = ? rods",opts:["2","8.5","16","28","None of the Above"],a:4,explain:"1 rod = 0.25 chains, so 1 chain = 4 rods. 8 chains × 4 = 32 rods. 32 is not listed → None of the Above."},
+      {math:true,q:"440 fathoms = ? miles",opts:["0.5","1.25","1.5","2","None of the Above"],a:0,explain:"Two steps: 440 × 6 = 2,640 feet. Then 2,640 ÷ 5,280 = 0.5 miles."},
+      {math:true,q:"8 gills = ? quarts",opts:[".75","1","16","32","None of the Above"],a:1,explain:"Two steps: 8 × 0.25 = 2 pints. Then 2 × 0.5 = 1 quart."}
+    ]
+  },
+  {
+    id:'reading', title:'Reading comprehension', icon:'ti-book',
+    lessons:[
+      {title:'How the reading test works',html:`<p>The reading test has 4 passages, each followed by several multiple-choice questions. Passages are the kind found in power plant training and safety manuals.</p>
+        <div class="info-box" style="background:#EAF3DE;color:#27500A"><div style="font-weight:600;margin-bottom:5px">26 questions · 22 minutes</div>
+          About 51 seconds per question. Read the passage once, then answer — don't re-read the whole thing for each question.
+        </div>
+        <div class="tip-box">The answer is ALWAYS directly in the passage. If you can't find support for an answer in the text, it's wrong.</div>`},
+      {title:'Question types and strategies',html:`<div style="margin-bottom:14px"><div style="font-weight:600;margin-bottom:4px">Direct fact questions</div>
+          <div style="font-size:13px;color:#8e8e93">"What does the passage say about X?" — Find the sentence, pick the closest match.</div>
+        </div>
+        <div style="margin-bottom:14px"><div style="font-weight:600;margin-bottom:4px">"NOT true" questions</div>
+          <div style="font-size:13px;color:#8e8e93">Verify 3 answers are true — the remaining one is your answer.</div>
+        </div>
+        <div style="margin-bottom:14px"><div style="font-weight:600;margin-bottom:4px">Primary purpose / best title</div>
+          <div style="font-size:13px;color:#8e8e93">Pick the broadest answer covering ALL paragraphs. Narrow answers are traps.</div>
+        </div>
+        <div><div style="font-weight:600;margin-bottom:4px">Vocabulary in context</div>
+          <div style="font-size:13px;color:#8e8e93">Re-read the sentence with the word. The right answer fits the specific context.</div>
+        </div>`}
+    ],
+    quiz:[
+      {passage:"Static electricity can result from the friction of two objects rubbing against each other, like the sole of your shoes against the carpet. However, friction is NOT required for static electricity to occur. It is a common misconception that friction is required to create static electricity. Friction can increase the likelihood, but it is not the cause. The true cause is the separation of negative and positive charges.",q:"Based on the passage, which statement is NOT true?",opts:["Friction is not necessary for static electricity to happen","Friction can increase the chance of static electricity","Static electricity is caused by friction","The true cause of static electricity is charge separation"],a:2,explain:"C is the NOT true statement. The passage explicitly says friction is NOT the cause — it only increases the likelihood. The true cause is charge separation."},
+      {passage:"There are five major stages to power plant operations: first, fuel is burned; second, water is boiled into steam; third, steam is sent into giant turbines; fourth, the steam spins the turbines generating energy; fifth, the electricity is sent to homes and businesses. The turbines used in power plants look and operate like huge windmills. The power that spins turbines in power plants is steam and not wind.",q:"What is the primary purpose of this passage?",opts:["Explain how turbines and generators work","Describe the different types of power plants","Describe the stages of power plant operation","Warn about the dangers of power plant emissions"],a:2,explain:"C is correct. The passage covers all five stages of power plant operations. Option A is too narrow (only the turbine stage)."},
+      {passage:"Natural gas is a vital component of the world's supply of energy. It is one of the safest, most environmentally friendly energy sources known to man, emitting 50 to 60 percent less carbon dioxide into the atmosphere than coal. Despite its importance, there are many misconceptions about natural gas. Many of these misconceptions are due to the variety of uses of the word 'gas.'",q:"What does 'environmentally friendly' mean as used in this passage?",opts:["It does less harm to the environment than other energy sources","It is easier to obtain than other energy sources","It is completely safe for the environment","It is a renewable energy source"],a:0,explain:"A is correct. The passage defines it by saying natural gas emits 50–60% less CO₂ than coal — meaning it does less harm, not that it's completely safe or renewable."}
+    ]
+  }
+];
+
+const EXAM_QUESTIONS=[
+  {sec:'Argument',passage:"In a large utility system, there is a constant need for repairs and maintenance. To safely complete maintenance, transmission lines and station equipment must be removed from service. It is essential that all utility systems have a standardized isolation process that specifies the procedures when taking lines and equipment in and out of service.",q:"Which statement most UNDERMINES the argument?",opts:["Standardized isolation processes are required by regulators","Utility jobs are safer than many other types of jobs","Processes were originally developed over 10 years ago","50% of utility accidents take place while using standardized isolation processes","Maintenance is becoming increasingly automated"],a:3,explain:"D — If half of all accidents happen while using these processes, the argument that they minimize safety risks is directly undermined."},
+  {sec:'Argument',passage:"Most companies use applicant tracking system (ATS) software. Each vendor faces the challenge of meeting the needs of the majority of its customers. Customers who accept the software 'as is' stay eligible for technical support and future upgrades. However, many customers have their own programmers modify the software with additional functionality, nullifying their eligibility for technical support and future upgrades.",q:"What can be INFERRED from the passage?",opts:["The number of ATS vendors is small because of the challenge","Companies that modify ATS software value the added functionality more than they value the vendor's support and upgrades","ATS software is used for the entire employee lifecycle","Companies would be better off developing their own ATS software","Most ATS vendors are former HR employees"],a:1,explain:"B — The passage says companies give up tech support to get additional functionality. Since they still choose to do it, they must value the functionality more than what they give up."},
+  {sec:'Logic',type:'tfi',passage:"There are workplaces that require people to work together on teams. If an employee has difficulty with a fellow team member, he or she needs to communicate the concerns directly. No team is without conflict, but good communication skills can enable a team to work through any issues that arise.",q:"No group that fails to experience conflict is a team.",a:'T',explain:"TRUE — The passage states 'no team is without conflict.' Contrapositive: any group without conflict is not a team."},
+  {sec:'Logic',type:'tfi',passage:"When a training program needs to be developed, companies conduct a needs analysis. The first step involves gathering information from workers currently in a role. These workers are called Subject Matter Experts (SMEs). SMEs are always able to provide insight into how a role is performed and where there are potential training gaps.",q:"Whenever it becomes necessary to gather information from workers in a role, a training program must be under development.",a:'I',explain:"INDETERMINABLE — The passage only says gathering from workers is the first step when conducting a needs analysis. It doesn't say this is the ONLY time companies gather worker information."},
+  {sec:'Problem solving',passage:"8 stations from City A to City B follow these rules:\n• Station 5 comes before Station 7, but after Station 4\n• Station 2 stands somewhere between Station 5 and Station 8\n• Station 4 comes before Station 6, but after Station 1\n• Station 3 comes after Station 7",q:"Which order COULD be correct from City A to City B?",opts:["1, 6, 4, 5, 7, 3, 2, 8","1, 4, 5, 8, 2, 6, 7, 3","1, 4, 5, 7, 2, 3, 6, 8","1, 4, 5, 2, 3, 7, 8, 6","1, 8, 4, 6, 5, 7, 2, 3"],a:2,explain:"C — All four rules check out: 4 before 6, 5 after 4 and before 7, 2 between 5 and 8, 3 after 7."},
+  {sec:'Problem solving',passage:"[Same 8-station setup]",q:"How many stations CAN be last in the sequence?",opts:["5","1","4","3","2"],a:3,explain:"D — 3 stations (3, 6, and 8) can be last. Stations 1, 4, 5, 7, and 2 must all precede something."},
+  {sec:'Math',math:true,q:"2 slugs = ? kilograms",opts:["7.295","20.18","27","29.18","None of the Above"],a:3,explain:"1 slug = 14.59 kg. 2 × 14.59 = 29.18 kg."},
+  {sec:'Math',math:true,q:"320 square rods = ? acres",opts:[".5","2","3","10","None of the Above"],a:1,explain:"1 acre = 160 sq rods. 320 ÷ 160 = 2 acres."},
+  {sec:'Math',math:true,q:"1/4 kilograms = ? pounds",opts:[".55125","1.1025","2.205","8.82","None of the Above"],a:0,explain:"1 kg = 2.205 lbs. 0.25 × 2.205 = 0.55125 lbs."},
+  {sec:'Math',math:true,q:"4 furlongs = ? chains",opts:["2","5","10","40","None of the Above"],a:3,explain:"Two steps: 4 furlongs × 40 rods/furlong = 160 rods. 160 rods × 0.25 chains/rod = 40 chains."},
+  {sec:'Reading',passage:"Most of us remember a painful incident when sparks blasted our hands after touching metal objects. These are examples of static electricity. Though static electricity is a common phenomenon, its cause is often misunderstood. Static electricity can result from friction of two objects, but friction is not required. The true cause is the separation of negative and positive charges. Every object is composed of positive and negative charges. Static electricity occurs whenever the number of positive and negative charges is not perfectly equal.",q:"When does static electricity occur?",opts:["Whenever positive and negative charges in an object are out of balance","Whenever people touch a car door with a metal object","Any time there is friction between shoe soles and carpet","In winter when the air is very dry"],a:0,explain:"A — The passage states static electricity 'occurs whenever the number of positive and negative electric charges is not perfectly equal.'"},
+  {sec:'Reading',passage:"There are five major stages to power plant operations: first, fuel is burned; second, water is boiled into steam; third, steam is sent into turbines; fourth, steam spins the turbines generating energy; fifth, electricity is sent to homes and businesses. The spinning turbine turns a generator. Once generated, electricity goes to a substation where transformers convert it to higher voltage for transmission lines.",q:"What must happen to electricity before it can travel over transmission lines?",opts:["It must be sent to the cooling tower to cool down","It must travel thousands of miles to reach homes","It must be converted to a higher voltage","It must be released through a smokestack"],a:2,explain:"C — The passage states transformers convert the electricity to a higher voltage so it can travel over transmission lines."},
+  {sec:'Reading',passage:"Natural gas is a vital component of the world's energy supply, emitting 50–60% less CO₂ than coal. Most natural gas was created millions of years ago. The most widely accepted theory: organic matter is compressed under the earth's surface at very high pressure for a very long time. Most reserves are in the Middle East (34%) and Europe/former USSR (42%). The U.S. has 3%, mostly around Texas and the Gulf of Mexico.",q:"Which statement about natural gas is NOT true?",opts:["It is a vital energy source","There are many misconceptions about natural gas","Most reserves are in Europe and the former USSR","Natural gas is hard to find"],a:3,explain:"D — The passage never says natural gas is hard to find. It describes how common it is worldwide."}
+];
+
+const CONV_TABLE=["1 mile = 5,280 feet","1 kilogram = 1,000 grams","1 kilometer = 1,000 meters","1 kilogram = 2.205 pounds","1 hand = 10 centimeters","1 yard = 36 inches","1 centimeter = .394 inches","1 slug = 14.59 kilograms","1 acre = 160 square rods","1 mile/minute = 88 feet/second","1 acre = 43,560 square feet","1 fathom = 6 feet","1 furlong = 40 rods","1 hogshead = 63 gallons","1 acre = 10 square chains","1 gallon = 3.785 liters","1 gill = .25 pints","1 rod = .25 chains","1 pint = .5 quarts","1 pound = 16 ounces"];
+
+const S={mp:{},examPassed:false,examAttempts:0,curMod:null,curLesson:0,quizAnswers:[],examAnswers:[],examIdx:0};
+MODULES.forEach(m=>{S.mp[m.id]={read:0,done:false,score:0};});
+try{const sv=localStorage.getItem('sopd2_v1');if(sv){const p=JSON.parse(sv);S.examPassed=p.examPassed||false;S.examAttempts=p.examAttempts||0;if(p.mp)Object.keys(p.mp).forEach(k=>{if(S.mp[k])S.mp[k]=p.mp[k];});}}catch(e){}
+
+function save(){try{localStorage.setItem('sopd2_v1',JSON.stringify({mp:S.mp,examPassed:S.examPassed,examAttempts:S.examAttempts}));}catch(e){}}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+  const sc=document.getElementById('screen-'+id).querySelector('.scroll');
+  if(sc)sc.scrollTop=0;
+}
+function goHome(){renderHome();showScreen('home');}
+
+function renderHome(){
+  const list=document.getElementById('module-list');
+  list.innerHTML='';
+  let done=0,total=MODULES.length*2;
+  MODULES.forEach(m=>{
+    const p=S.mp[m.id];
+    const ld=p.read>=m.lessons.length,qd=p.done;
+    if(ld)done++;if(qd)done++;
+    const d=document.createElement('div');
+    d.className='module-card';
+    d.innerHTML=`<div class="module-card-header"><div class="module-icon"><i class="ti ${m.icon}" aria-hidden="true"></i></div>
+      <div><div class="module-title">${m.title}</div><div class="module-sub">${m.lessons.length} lessons · ${m.quiz.length} quiz questions</div></div></div>
+      <div class="tags"><span class="tag ${ld?'tag-done':'tag-learn'}">${ld?'✓ Lessons done':'Lessons'}</span>
+      <span class="tag ${qd?'tag-done':'tag-quiz'}">${qd?'✓ Quiz passed':'Skill quiz'}</span></div>
+      <div class="module-btns">
+        <button class="btn btn-ghost" onclick="startLearn('${m.id}')">${ld?'Review':'Start lessons'}</button>
+        <button class="btn btn-primary${!ld?' btn-disabled':''}" onclick="startQuiz('${m.id}')">${qd?'Retake quiz':'Take quiz'}</button>
+      </div>`;
+    list.appendChild(d);
+  });
+  const pct=Math.round(done/total*100);
+  document.getElementById('home-fill').style.width=pct+'%';
+  document.getElementById('home-pct').textContent=pct+'% complete'+(S.examPassed?' — Course complete! 🎉':'');
+  const allDone=MODULES.every(m=>S.mp[m.id].done);
+  const area=document.getElementById('exam-area');
+  if(S.examPassed){
+    area.innerHTML=`<div class="exam-complete"><div style="font-size:24px;margin-bottom:6px">🎉 Course complete</div><div style="font-size:14px;color:#27500A">You passed the final exam with 100%. You are ready for the EEI SO/PD II test.</div></div>`;
+  }else if(allDone){
+    area.innerHTML=`<div class="exam-unlocked"><div style="font-size:16px;font-weight:600;color:#633806;margin-bottom:4px">Final exam unlocked</div><p style="font-size:13px;color:#633806;margin-bottom:12px">All skill quizzes passed. Score 100% to complete the course.</p><button class="btn btn-warn btn-full" onclick="startExam()">Begin final exam</button></div>`;
+  }else{
+    area.innerHTML=`<div class="exam-locked"><i class="ti ti-lock" style="font-size:22px;color:#c7c7cc" aria-hidden="true"></i><div style="font-size:14px;color:#8e8e93;margin-top:6px">Pass all skill quizzes to unlock the final exam</div></div>`;
+  }
+}
+
+function startLearn(id){S.curMod=id;S.curLesson=0;renderLesson();showScreen('learn');}
+function renderLesson(){
+  const m=MODULES.find(x=>x.id===S.curMod),idx=S.curLesson,l=m.lessons[idx],isLast=idx===m.lessons.length-1;
+  document.getElementById('learn-title').textContent=m.title;
+  document.getElementById('learn-sub').textContent=`Lesson ${idx+1} of ${m.lessons.length}`;
+  document.getElementById('learn-body').innerHTML=`
+    <div class="progress-bar" style="margin-bottom:16px"><div class="progress-fill" style="width:${Math.round((idx+1)/m.lessons.length*100)}%"></div></div>
+    <div style="font-size:18px;font-weight:700;margin-bottom:14px">${l.title}</div>
+    <div class="lesson-body">${l.html}</div>`;
+  document.getElementById('learn-nav').innerHTML=`
+    ${idx>0?`<button class="btn btn-ghost" style="flex:1" onclick="S.curLesson--;renderLesson()"><i class="ti ti-arrow-left" aria-hidden="true"></i></button>`:'<div style="flex:0.4"></div>'}
+    ${!isLast
+      ?`<button class="btn btn-primary" style="flex:3" onclick="S.curLesson++;S.mp['${m.id}'].read=Math.max(S.mp['${m.id}'].read,S.curLesson+1);save();renderLesson()">Next lesson <i class="ti ti-arrow-right" aria-hidden="true"></i></button>`
+      :`<button class="btn btn-primary" style="flex:3" onclick="finishLessons('${m.id}')">Finish lessons <i class="ti ti-check" aria-hidden="true"></i></button>`}`;
+  document.getElementById('screen-learn').querySelector('.scroll').scrollTop=0;
+}
+function finishLessons(id){S.mp[id].read=MODULES.find(x=>x.id===id).lessons.length;save();goHome();}
+
+function startQuiz(id){S.curMod=id;S.quizAnswers=[];renderQuizQ(0);showScreen('quiz');}
+function renderQuizQ(idx){
+  const m=MODULES.find(x=>x.id===S.curMod),q=m.quiz[idx],answered=S.quizAnswers[idx],letters='ABCDE';
+  document.getElementById('quiz-title').textContent=m.title+' — Skill check';
+  let html=`<div class="q-meta">${m.title}</div><div class="q-count">Question ${idx+1} of ${m.quiz.length}</div>
+    <div class="progress-bar" style="margin-bottom:14px"><div class="progress-fill" style="width:${Math.round((idx+1)/m.quiz.length*100)}%"></div></div>`;
+  if(q.passage&&!q.passage.startsWith('['))html+=`<div class="passage-box">${q.passage.replace(/\n/g,'<br>')}</div>`;
+  if(q.math)html+=`<div class="conv-grid">${CONV_TABLE.map(r=>`<div>${r}</div>`).join('')}</div>`;
+  html+=`<div class="q-text">${q.q}</div>`;
+  if(q.type==='tfi'){
+    html+=`<div class="tfi-row">`;
+    [{l:'T — True',v:'T'},{l:'F — False',v:'F'},{l:'I — Indeterminable',v:'I'}].forEach(c=>{
+      let cls='tfi-btn';
+      if(answered!==undefined){if(c.v===q.a)cls+=' tfi-correct';else if(c.v===answered)cls+=' tfi-wrong';else cls+=' tfi-dis';}
+      html+=`<button class="${cls}" onclick="answerTFI('${c.v}',${idx})">${c.l}</button>`;
+    });
+    html+=`</div>`;
+  }else{
+    q.opts.forEach((o,i)=>{
+      let cls='opt';
+      if(answered!==undefined){if(i===q.a)cls+=' correct reveal disabled';else if(i===answered)cls+=' wrong disabled';else cls+=' disabled';}
+      html+=`<button class="${cls}" onclick="answerQ(${i},${idx})">${letters[i]}. ${o}</button>`;
+    });
+  }
+  if(answered!==undefined)html+=`<div class="explain-box">${q.explain}</div>`;
+  document.getElementById('quiz-body').innerHTML=html;
+  document.getElementById('screen-quiz').querySelector('.scroll').scrollTop=0;
+  const action=document.getElementById('quiz-action');
+  if(answered!==undefined){
+    action.style.display='block';
+    action.innerHTML=idx<m.quiz.length-1
+      ?`<button class="btn btn-primary btn-full" onclick="renderQuizQ(${idx+1})">Next question <i class="ti ti-arrow-right" aria-hidden="true"></i></button>`
+      :`<button class="btn btn-primary btn-full" onclick="finishQuiz('${S.curMod}')">See results <i class="ti ti-arrow-right" aria-hidden="true"></i></button>`;
+  }else{action.style.display='none';}
+}
+function answerQ(c,i){if(S.quizAnswers[i]!==undefined)return;S.quizAnswers[i]=c;renderQuizQ(i);}
+function answerTFI(v,i){if(S.quizAnswers[i]!==undefined)return;S.quizAnswers[i]=v;renderQuizQ(i);}
+function finishQuiz(id){
+  const m=MODULES.find(x=>x.id===id);
+  let correct=0;m.quiz.forEach((q,i)=>{if(S.quizAnswers[i]===q.a)correct++;});
+  const pct=Math.round(correct/m.quiz.length*100),passed=pct===100;
+  S.mp[id].done=passed;S.mp[id].score=pct;save();
+  document.getElementById('quiz-action').style.display='none';
+  document.getElementById('quiz-body').innerHTML=`<div style="text-align:center;padding:20px 0 16px">
+    <div class="result-score">${pct}%</div><div class="result-sub">${correct} of ${m.quiz.length} correct</div>
+    ${passed?`<div class="result-pass">Skill check passed! ✓</div>`:`<div class="result-fail">Review the lessons and try again — you need 100% to pass.</div>`}
+    ${!passed?`<button class="btn btn-primary btn-full" style="margin-bottom:10px" onclick="startQuiz('${id}')">Retake quiz</button>`:''}
+    <button class="btn ${passed?'btn-primary':'btn-ghost'} btn-full" onclick="goHome()">${passed?'Continue →':'Back to course'}</button>
+  </div>`;
+}
+
+function startExam(){S.examAnswers=[];S.examIdx=0;S.examAttempts++;renderExamQ(0);showScreen('exam');}
+function renderExamQ(idx){
+  const q=EXAM_QUESTIONS[idx],answered=S.examAnswers[idx],letters='ABCDE';
+  let html=`<div class="q-meta">Final exam — ${q.sec}</div><div class="q-count">Question ${idx+1} of ${EXAM_QUESTIONS.length}</div>
+    <div class="progress-bar" style="margin-bottom:14px"><div class="progress-fill" style="width:${Math.round((idx+1)/EXAM_QUESTIONS.length*100)}%"></div></div>`;
+  if(q.passage&&!q.passage.startsWith('['))html+=`<div class="passage-box">${q.passage.replace(/\n/g,'<br>')}</div>`;
+  if(q.math)html+=`<div class="conv-grid">${CONV_TABLE.map(r=>`<div>${r}</div>`).join('')}</div>`;
+  html+=`<div class="q-text">${q.q}</div>`;
+  if(q.type==='tfi'){
+    html+=`<div class="tfi-row">`;
+    [{l:'T — True',v:'T'},{l:'F — False',v:'F'},{l:'I — Indeterminable',v:'I'}].forEach(c=>{
+      let cls='tfi-btn';
+      if(answered!==undefined){if(c.v===q.a)cls+=' tfi-correct';else if(c.v===answered)cls+=' tfi-wrong';else cls+=' tfi-dis';}
+      html+=`<button class="${cls}" onclick="examTFI('${c.v}',${idx})">${c.l}</button>`;
+    });
+    html+=`</div>`;
+  }else{
+    q.opts.forEach((o,i)=>{
+      let cls='opt';
+      if(answered!==undefined){if(i===q.a)cls+=' correct reveal disabled';else if(i===answered)cls+=' wrong disabled';else cls+=' disabled';}
+      html+=`<button class="${cls}" onclick="examAns(${i},${idx})">${letters[i]}. ${o}</button>`;
+    });
+  }
+  if(answered!==undefined)html+=`<div class="explain-box">${q.explain}</div>`;
+  document.getElementById('exam-body').innerHTML=html;
+  document.getElementById('screen-exam').querySelector('.scroll').scrollTop=0;
+  const action=document.getElementById('exam-action');
+  if(answered!==undefined){
+    action.style.display='block';
+    action.innerHTML=idx<EXAM_QUESTIONS.length-1
+      ?`<button class="btn btn-primary btn-full" onclick="renderExamQ(${idx+1})">Next <i class="ti ti-arrow-right" aria-hidden="true"></i></button>`
+      :`<button class="btn btn-warn btn-full" onclick="finishExam()">See results <i class="ti ti-arrow-right" aria-hidden="true"></i></button>`;
+  }else{action.style.display='none';}
+}
+function examAns(c,i){if(S.examAnswers[i]!==undefined)return;S.examAnswers[i]=c;renderExamQ(i);}
+function examTFI(v,i){if(S.examAnswers[i]!==undefined)return;S.examAnswers[i]=v;renderExamQ(i);}
+function finishExam(){
+  let correct=0;
+  EXAM_QUESTIONS.forEach((q,i)=>{if(S.examAnswers[i]===q.a)correct++;});
+  const pct=Math.round(correct/EXAM_QUESTIONS.length*100),passed=pct===100;
+  if(passed){S.examPassed=true;save();}
+  let review='';
+  EXAM_QUESTIONS.forEach((q,i)=>{
+    const ok=S.examAnswers[i]===q.a;
+    review+=`<div class="review-item"><span style="color:${ok?'#27500A':'#A32D2D'};font-size:16px;flex-shrink:0">${ok?'✓':'✗'}</span>
+      <span>${q.sec} — ${q.q.slice(0,50)}${q.q.length>50?'...':''}</span></div>`;
+  });
+  document.getElementById('exam-action').style.display='none';
+  document.getElementById('exam-body').innerHTML=`<div style="text-align:center;padding:20px 0 16px">
+    <div class="result-score">${pct}%</div><div class="result-sub">${correct} of ${EXAM_QUESTIONS.length} correct</div>
+    ${passed?`<div class="result-pass">Course complete! You are ready for the EEI test. 🎉</div>`:`<div class="result-fail">You need 100% to complete the course. Review the missed questions below, then retake.</div>`}
+  </div><div style="margin-bottom:16px">${review}</div>
+  ${!passed?`<button class="btn btn-warn btn-full" style="margin-bottom:10px" onclick="startExam()">Retake exam</button>`:''}
+  <button class="btn ${passed?'btn-primary':'btn-ghost'} btn-full" onclick="goHome()">${passed?'Back to home':'Back to course'}</button>`;
+}
+
+// Register service worker
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  });
+}
+
+renderHome();
+</script>
+</body>
+</html>
